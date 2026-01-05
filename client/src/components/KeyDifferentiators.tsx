@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Award, Zap, Clock, TrendingUp, Users, Target } from "lucide-react";
+import { Award, Zap, Clock, TrendingUp, Users, Target, Sparkles } from "lucide-react";
 
 const KeyDifferentiators = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -56,20 +56,21 @@ const KeyDifferentiators = () => {
   ];
 
   return (
-    <section id="services" ref={sectionRef} className="py-20 bg-muted/30">
+    <section id="services" ref={sectionRef} className="py-20 bg-gray-50/30">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div
           className={`text-center mb-16 transition-all duration-1000 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          <h2 className="text-sm font-semibold text-primary mb-3 uppercase tracking-wide">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#009999]/10 text-[#009999] text-sm font-medium mb-4">
+            <Sparkles className="h-4 w-4" />
             Why Choose Astron
-          </h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+          </div>
+          <h3 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
             What Sets Us Apart
           </h3>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Our commitment to excellence and innovation drives everything we do. Experience the Astron advantage.
           </p>
         </div>
@@ -86,11 +87,11 @@ const KeyDifferentiators = () => {
                 style={{ transitionDelay: `${index * 100}ms` }}
                 data-testid={`differentiator-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
               >
-                <div className="w-16 h-16 bg-primary/10 rounded-md flex items-center justify-center mx-auto mb-4">
-                  <Icon className="h-8 w-8 text-primary" />
+                <div className="w-16 h-16 bg-[#009999]/10 rounded-md flex items-center justify-center mx-auto mb-4">
+                  <Icon className="h-8 w-8 text-[#009999]" />
                 </div>
-                <h4 className="text-xl font-semibold text-foreground mb-3">{item.title}</h4>
-                <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+                <h4 className="text-xl font-semibold text-gray-800 mb-3">{item.title}</h4>
+                <p className="text-gray-600 leading-relaxed">{item.description}</p>
               </div>
             );
           })}

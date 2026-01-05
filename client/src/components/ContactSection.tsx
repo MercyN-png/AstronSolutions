@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Loader2, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertContactSubmissionSchema, type InsertContactSubmission } from "@shared/schema";
@@ -21,17 +21,13 @@ import { useToast } from "@/hooks/use-toast";
 
 const ContactSection = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const form = useForm<InsertContactSubmission>({
     resolver: zodResolver(insertContactSubmissionSchema),
     defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      company: "",
-      serviceInterest: "",
       message: "",
     },
   });
@@ -53,45 +49,48 @@ const ContactSection = () => {
     return () => observer.disconnect();
   }, []);
 
-  const contactMutation = useMutation({
-    mutationFn: async (data: InsertContactSubmission) => {
-      return await apiRequest("POST", "/api/contact", data);
-    },
-    onSuccess: (response) => {
-      toast({
-        title: "Message sent successfully!",
-        description: response.message || "We'll get back to you within 24 hours.",
-      });
+  const sendViaMailto = (data: InsertContactSubmission) => {
+    setIsSending(true);
+    
+    // Prepare email content
+    const subject = encodeURIComponent("New Message from Astron Computers Website");
+    const body = encodeURIComponent(`Message: ${data.message}\n\n---\nSubmitted via Astron Computers Website`);
+    
+    // Open email client with pre-filled message
+    window.location.href = `mailto:mail@astroncomputers.com?subject=${subject}&body=${body}`;
+    
+    // Reset sending state after a short delay
+    setTimeout(() => {
+      setIsSending(false);
       form.reset();
-    },
-    onError: (error: any) => {
       toast({
-        title: "Error sending message",
-        description: error.message || "Please try again later.",
-        variant: "destructive",
+        title: "Email client opened!",
+        description: "Please complete sending the message from your email client.",
+        duration: 5000,
       });
-    },
-  });
+    }, 1000);
+  };
 
   const onSubmit = async (data: InsertContactSubmission) => {
-    contactMutation.mutate(data);
+    sendViaMailto(data);
   };
 
   return (
-    <section id="contact" ref={sectionRef} className="py-20 bg-background">
+    <section id="contact" ref={sectionRef} className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div
           className={`text-center mb-16 transition-all duration-1000 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          <h2 className="text-sm font-semibold text-primary mb-3 uppercase tracking-wide">
-            Get in Touch
-          </h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#009999]/10 text-[#009999] text-sm font-medium mb-4">
+            <Sparkles className="h-4 w-4" />
+           Get In Touch
+          </div>
+          <h3 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
             Let's Discuss Your Project
           </h3>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Ready to transform your business with cutting-edge technology? Contact us today for a free consultation.
           </p>
         </div>
@@ -102,128 +101,23 @@ const ContactSection = () => {
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
             }`}
           >
-            <Card>
+            <Card className="border-gray-200">
               <CardHeader>
-                <CardTitle>Send us a Message</CardTitle>
+                <CardTitle className="text-gray-800">Send us a Message</CardTitle>
               </CardHeader>
               <CardContent>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                     <FormField
                       control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name *</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Your full name"
-                              data-testid="input-name"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email *</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="you@company.com"
-                                data-testid="input-email"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Phone</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="tel"
-                                placeholder="+1 (555) 000-0000"
-                                data-testid="input-phone"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={form.control}
-                      name="company"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Company</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Your company name"
-                              data-testid="input-company"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="serviceInterest"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Service Interest *</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger data-testid="select-service">
-                                <SelectValue placeholder="Select a service" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="hardware">Hardware Solutions</SelectItem>
-                              <SelectItem value="software">Software Solutions</SelectItem>
-                              <SelectItem value="erp-manufacturing">ERP - Manufacturing</SelectItem>
-                              <SelectItem value="erp-construction">ERP - Construction</SelectItem>
-                              <SelectItem value="erp-retail">ERP - Retail</SelectItem>
-                              <SelectItem value="erp-healthcare">ERP - Healthcare</SelectItem>
-                              <SelectItem value="erp-education">ERP - Education</SelectItem>
-                              <SelectItem value="training">Training & Services</SelectItem>
-                              <SelectItem value="other">Other</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
                       name="message"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Message *</FormLabel>
+                          <FormLabel className="text-gray-700">Message *</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Tell us about your project requirements..."
-                              className="min-h-[120px]"
+                              className="min-h-[120px] border-gray-300"
                               data-testid="textarea-message"
                               {...field}
                             />
@@ -235,11 +129,18 @@ const ContactSection = () => {
 
                     <Button
                       type="submit"
-                      className="w-full"
-                      disabled={contactMutation.isPending}
+                      className="w-full bg-[#009999] text-white hover:bg-[#008888]"
+                      disabled={isSending}
                       data-testid="button-submit-contact"
                     >
-                      {contactMutation.isPending ? "Sending..." : "Send Message"}
+                      {isSending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Opening Email Client...
+                        </>
+                      ) : (
+                        "Send Message"
+                      )}
                     </Button>
                   </form>
                 </Form>
@@ -254,85 +155,81 @@ const ContactSection = () => {
             style={{ transitionDelay: "200ms" }}
           >
             <div>
-              <h4 className="text-2xl font-semibold text-foreground mb-6">Contact Information</h4>
+              <h4 className="text-2xl font-semibold text-gray-800 mb-6">Contact Information</h4>
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-md flex items-center justify-center flex-shrink-0">
-                    <MapPin className="h-6 w-6 text-primary" />
+                  <div className="w-12 h-12 bg-[#009999]/10 rounded-md flex items-center justify-center flex-shrink-0">
+                    <Clock className="h-6 w-6 text-[#009999]" />
                   </div>
                   <div>
-                    <h5 className="font-semibold text-foreground mb-1">Office Location</h5>
-                    <p className="text-muted-foreground" data-testid="text-address">
-                      123 Tech Boulevard, Suite 500<br />
-                      Silicon Valley, CA 94025<br />
-                      United States
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-md flex items-center justify-center flex-shrink-0">
-                    <Phone className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h5 className="font-semibold text-foreground mb-1">Phone</h5>
-                    <a
-                      href="tel:+1-800-ASTRON-1"
-                      className="text-primary hover:underline"
-                      data-testid="link-phone"
-                    >
-                      +1 (800) ASTRON-1
-                    </a>
-                    <p className="text-muted-foreground text-sm mt-1">
-                      Sales: +1 (800) 278-7661
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-md flex items-center justify-center flex-shrink-0">
-                    <Mail className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h5 className="font-semibold text-foreground mb-1">Email</h5>
-                    <a
-                      href="mailto:info@astroncomputers.com"
-                      className="text-primary hover:underline"
-                      data-testid="link-email"
-                    >
-                      info@astroncomputers.com
-                    </a>
-                    <p className="text-muted-foreground text-sm mt-1">
-                      Support: support@astroncomputers.com
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-md flex items-center justify-center flex-shrink-0">
-                    <Clock className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h5 className="font-semibold text-foreground mb-1">Business Hours</h5>
-                    <p className="text-muted-foreground">
-                      Monday - Friday: 9:00 AM - 6:00 PM PST<br />
-                      Saturday: 10:00 AM - 4:00 PM PST<br />
+                    <h5 className="font-semibold text-gray-800 mb-1">Business Hours</h5>
+                    <p className="text-gray-600">
+                      Monday - Friday: 8:30 AM - 5:30 PM EAT<br />
+                      Saturday: 9:00 AM - 1PM EAT<br />
                       Sunday: Closed
                     </p>
                   </div>
                 </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-[#009999]/10 rounded-md flex items-center justify-center flex-shrink-0">
+                    <Phone className="h-6 w-6 text-[#009999]" />
+                  </div>
+                  <div>
+                    <h5 className="font-semibold text-gray-800 mb-1">Phone</h5>
+                    <a
+                      href="tel:+254722809507"
+                      className="text-[#009999] hover:underline"
+                      data-testid="link-phone"
+                    >
+                      +254 722 809507
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-[#009999]/10 rounded-md flex items-center justify-center flex-shrink-0">
+                    <Mail className="h-6 w-6 text-[#009999]" />
+                  </div>
+                  <div>
+                    <h5 className="font-semibold text-gray-800 mb-1">Email</h5>
+                    <a
+                      href="mailto:mail@astroncomputers.com"
+                      className="text-[#009999] hover:underline"
+                      data-testid="link-email"
+                    >
+                      mail@astroncomputers.com
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-[#009999]/10 rounded-md flex items-center justify-center flex-shrink-0">
+                    <MapPin className="h-6 w-6 text-[#009999]" />
+                  </div>
+                  <div>
+                    <h5 className="font-semibold text-gray-800 mb-1">Office Location</h5>
+                    <Card className="bg-gray-50/50 border-gray-200">
+                      <CardContent className="p-6">
+                        <div className="aspect-video bg-gray-100 rounded-md overflow-hidden">
+                          <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.813356317366!2d36.8295586!3d-1.3050429!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f1126d0f11501%3A0x2df430be8392eaaf!2sAstron%20Computers%20Limited!5e0!3m2!1sen!2sus!4v1744301934864!5m2!1sen!2sus"
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            allowFullScreen
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            title="Location Map for Astron Computers Limited"
+                          >
+                          </iframe>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
               </div>
             </div>
-
-            <Card className="bg-muted/50">
-              <CardContent className="p-6">
-                <div className="aspect-video bg-muted rounded-md flex items-center justify-center text-muted-foreground">
-                  {/* Google Maps iframe will be embedded here */}
-                  <MapPin className="h-12 w-12" />
-                  <span className="ml-3 text-sm">Map Placeholder - Insert Google Maps Embed</span>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>

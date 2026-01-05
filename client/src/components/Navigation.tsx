@@ -30,36 +30,36 @@ const Navigation = () => {
   const navItems = [
     {
       label: "Hardware Solutions",
-      items: ["Cloud Computing", "Server Infrastructure", "Network Solutions", "Data Storage"],
+      items: ["IT Hardware Sales", "Network Equipment", "Security Systems", "Hardware Repair"],
       section: "hardware"
     },
     {
       label: "Software Solutions",
-      items: ["Web Development", "Mobile Apps", "Custom Software", "E-commerce"],
+      items: ["Cyber Security", "Cloud Solutions", "Security Consultancy"],
       section: "software"
     },
     {
       label: "ERP Systems",
-      items: ["Manufacturing", "Construction", "Retail", "Healthcare", "Education"],
+      items: ["Manufacturing", "Construction", "Retail", "Healthcare", "Education", "Agriculture","Insurance"],
       section: "erp"
     },
-    { label: "Training & Services", section: "services" },
     { label: "Contact", section: "contact" },
   ];
 
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-background/95 backdrop-blur-md shadow-md" : "bg-transparent"
+        isScrolled ? "bg-white/95 backdrop-blur-md shadow-md" : "bg-white/95 backdrop-blur-md"
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-xl">A</span>
-            </div>
-            <span className="text-2xl font-bold text-foreground">Astron Computers</span>
+            <img 
+              src="/logo.png"
+              alt="Astron Computers Logo" 
+              className="w-21 h-21 object-contain"
+            />
           </div>
 
           <div className="hidden lg:flex items-center gap-1">
@@ -69,7 +69,7 @@ const Navigation = () => {
                   <>
                     <Button
                       variant="ghost"
-                      className="gap-1"
+                      className="gap-1 text-gray-700 hover:text-[#009999] hover:bg-[#009999]/10"
                       onMouseEnter={() => setOpenDropdown(item.label)}
                       data-testid={`button-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                     >
@@ -78,7 +78,7 @@ const Navigation = () => {
                     </Button>
                     {openDropdown === item.label && (
                       <div
-                        className="absolute top-full left-0 mt-1 w-56 bg-popover border border-popover-border rounded-md shadow-lg py-2 z-50"
+                        className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-md shadow-lg py-2 z-50"
                         onMouseEnter={() => setOpenDropdown(item.label)}
                         onMouseLeave={() => setOpenDropdown(null)}
                       >
@@ -86,7 +86,7 @@ const Navigation = () => {
                           <button
                             key={subItem}
                             onClick={() => scrollToSection(item.section)}
-                            className="w-full text-left px-4 py-2 text-sm text-popover-foreground hover-elevate active-elevate-2"
+                            className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-[#009999]/10 hover:text-[#009999] rounded-sm transition-colors"
                             data-testid={`link-${subItem.toLowerCase().replace(/\s+/g, '-')}`}
                           >
                             {subItem}
@@ -99,6 +99,7 @@ const Navigation = () => {
                   <Button
                     variant="ghost"
                     onClick={() => scrollToSection(item.section)}
+                    className="text-gray-700 hover:text-[#009999] hover:bg-[#009999]/10"
                     data-testid={`button-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {item.label}
@@ -107,9 +108,8 @@ const Navigation = () => {
               </div>
             ))}
             <Button
-              variant="default"
               onClick={() => scrollToSection("contact")}
-              className="ml-4"
+              className="ml-4 bg-[#009999] text-white hover:bg-[#008888]"
               data-testid="button-request-demo"
             >
               Request Demo
@@ -119,7 +119,7 @@ const Navigation = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="lg:hidden text-gray-700 hover:text-[#009999] hover:bg-[#009999]/10"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             data-testid="button-mobile-menu"
           >
@@ -129,13 +129,13 @@ const Navigation = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-background border-t border-border">
+        <div className="lg:hidden bg-white border-t border-gray-200">
           <div className="px-6 py-4 space-y-2">
             {navItems.map((item) => (
               <div key={item.label}>
                 <button
                   onClick={() => scrollToSection(item.section)}
-                  className="w-full text-left py-3 text-base font-medium text-foreground hover-elevate active-elevate-2 rounded-md px-3"
+                  className="w-full text-left py-3 text-base font-medium text-gray-800 hover:bg-[#009999]/10 hover:text-[#009999] rounded-md px-3 transition-colors"
                   data-testid={`link-mobile-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   {item.label}
@@ -143,8 +143,7 @@ const Navigation = () => {
               </div>
             ))}
             <Button
-              variant="default"
-              className="w-full mt-4"
+              className="w-full mt-4 bg-[#009999] text-white hover:bg-[#008888]"
               onClick={() => scrollToSection("contact")}
               data-testid="button-mobile-request-demo"
             >
